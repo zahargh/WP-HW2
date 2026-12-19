@@ -9,5 +9,5 @@ export interface Session {
 }
 export interface Settings { minutes: boolean }
 export interface AppData { decks: Deck[]; cards: Card[]; session: Session | null; settings: Settings }
-export type View = { name: 'decks' } | { name: 'deck'; id: string } | { name: 'study'; id: string } | { name: 'all' } | { name: 'settings' }
+export type View = { name: 'decks' } | { name: 'deck'; id: string } | { name: 'study'; id: string } | { name: 'quiz'; id: string } | { name: 'all' } | { name: 'settings' }
 export interface Props { data: AppData; setData: Dispatch<SetStateAction<AppData>>; go: (v: View) => void; now: number }

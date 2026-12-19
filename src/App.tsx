@@ -4,6 +4,7 @@ import { load, save } from './storage'
 import { Decks } from './Decks'
 import { DeckPage } from './DeckPage'
 import { Study } from './Study'
+import { Quiz } from './Quiz'
 import { AllCards } from './AllCards'
 import { SettingsPage } from './SettingsPage'
 
@@ -28,6 +29,7 @@ export default function App() {
         {view.name === 'decks' && <Decks {...p} />}
         {view.name === 'deck' && <DeckPage {...p} id={view.id} />}
         {view.name === 'study' && <Study {...p} id={view.id} />}
+        {view.name === 'quiz' && <Quiz {...p} id={view.id} />}
         {view.name === 'all' && <AllCards {...p} />}
         {view.name === 'settings' && <SettingsPage {...p} />}
       </main>

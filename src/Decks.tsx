@@ -43,6 +43,7 @@ export function Decks({ data, setData, go, now }: Props) {
               <div><b>{d.name}</b><small>{total} کارت · {dueCards(data.cards, d.id, now).length} آماده مرور</small></div>
               <div className="row">
                 <button className="primary" onClick={() => go({ name: 'study', id: d.id })}>مطالعه</button>
+                <button onClick={() => go({ name: 'quiz', id: d.id })}>آزمون نوشتاری</button>
                 <button onClick={() => go({ name: 'deck', id: d.id })}>کارت‌ها</button>
                 <button onClick={() => rename(d.id, d.name)}>ویرایش</button>
                 <button className="danger" onClick={() => remove(d.id, d.name)}>حذف</button>
