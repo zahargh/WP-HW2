@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Props } from './types'
-import { answer, dueCards, endSession, startSession } from './leitner'
+import { answer, applySnap, dueCards, endSession, startSession, type Snap } from './leitner'
 
 const TIME = 15
 const fmt = (t: number) => new Date(t).toLocaleString('fa-IR')
@@ -16,6 +16,11 @@ export function Study({ data, setData, go, now, id }: Props & { id: string }) {
   const [shown, setShown] = useState(false)
   const [timed, setTimed] = useState(false)
   const [left, setLeft] = useState(TIME)
+  const [past, setPast] = useState<Snap[]>([])
+  const [future, setFuture] = useState<Snap[]>([])
+  const ended = cur !== null && cur.endedAt !== null
+  // history lives only in memory: gone on reload, and cleared when the session ends
+  useEffect(() => { if (ended) { setPast([]); setFuture([]) } }, [ended])
 
   const submit = useRef<(ok: boolean, timeout: boolean) => void>(() => undefined)
   submit.current = (ok, timeout) => { setShown(false); setData(d => answer(d, index, ok, timeout, Date.now())) }
@@ -31,6 +36,17 @@ export function Study({ data, setData, go, now, id }: Props & { id: string }) {
     return () => window.clearInterval(t)
   }, [running, index])
   useEffect(() => { if (missing) submit.current(true, false) }, [missing, index])
+
+  const grade = (ok: boolean) => {
+    if (cur && card && !cur.timed) { setPast([...past, { session: cur, card }]); setFuture([]) }
+    submit.current(ok, false)
+  }
+  const move = (from: Snap[], to: Snap[], setFrom: (s: Snap[]) => void, setTo: (s: Snap[]) => void) => {
+    const snap = from[from.length - 1]
+    const r = snap ? applySnap(data, snap) : null
+    if (!r) return
+    setData(r.data); setFrom(from.slice(0, -1)); setTo([...to, r.inverse]); setShown(false)
+  }
 
   if (!deck) return <p className="empty">مجموعه پیدا نشد.</p>
   if (s && !cur) return (
@@ -86,10 +102,16 @@ export function Study({ data, setData, go, now, id }: Props & { id: string }) {
       </div>
       {shown ? (
         <div className="row">
-          <button className="primary" onClick={() => submit.current(true, false)}>بلد بودم</button>
-          <button className="danger" onClick={() => submit.current(false, false)}>بلد نبودم</button>
+          <button className="primary" onClick={() => grade(true)}>بلد بودم</button>
+          <button className="danger" onClick={() => grade(false)}>بلد نبودم</button>
         </div>
       ) : <button className="primary" onClick={() => setShown(true)}>نمایش پاسخ</button>}
+      {!cur.timed && (
+        <div className="row">
+          <button disabled={!past.length} onClick={() => move(past, future, setPast, setFuture)}>بازگردانی</button>
+          <button disabled={!future.length} onClick={() => move(future, past, setFuture, setPast)}>اعمال دوباره</button>
+        </div>
+      )}
       <button onClick={() => setData(d => endSession(d, Date.now()))}>پایان زودهنگام</button>
     </section>
   )

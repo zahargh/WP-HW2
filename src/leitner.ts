@@ -44,3 +44,13 @@ export function endSession(d: AppData, now: number): AppData {
   const s = d.session
   return s && s.endedAt === null ? { ...d, session: { ...s, endedAt: now } } : d
 }
+
+export interface Snap { session: Session; card: Card }
+
+/** Swaps a snapshot in (undo/redo) and returns the inverse snapshot, so redo is the undo of an undo. */
+export function applySnap(d: AppData, snap: Snap): { data: AppData; inverse: Snap } | null {
+  const cur = d.cards.find(c => c.id === snap.card.id)
+  if (!d.session || !cur || d.session.startedAt !== snap.session.startedAt) return null
+  const cards = d.cards.map(c => (c.id === cur.id ? snap.card : c))
+  return { data: { ...d, session: snap.session, cards }, inverse: { session: d.session, card: cur } }
+}
