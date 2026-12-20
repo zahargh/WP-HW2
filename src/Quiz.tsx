@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import type { Card, Props } from './types'
-import { isCorrect, type Miss } from './quiz'
+import { isCorrect, type Miss } from './grading'
 
 /** Independent practice: reads cards once, never writes box or due time. */
 export function Quiz({ data, go, id }: Props & { id: string }) {
