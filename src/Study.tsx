@@ -22,22 +22,28 @@ export function Study({ data, setData, go, now, id }: Props & { id: string }) {
   // history lives only in memory: gone on reload, and cleared when the session ends
   useEffect(() => { if (ended) { setPast([]); setFuture([]) } }, [ended])
 
+  const deadline = useRef<number | null>(null)
   const submit = useRef<(ok: boolean, timeout: boolean) => void>(() => undefined)
   submit.current = (ok, timeout) => { setShown(false); setData(d => answer(d, index, ok, timeout, Date.now())) }
 
   useEffect(() => {
     if (!running) return
     const end = Date.now() + TIME * 1000
+    deadline.current = end
     setLeft(TIME)
     const t = window.setInterval(() => {
       const r = Math.ceil((end - Date.now()) / 1000) // wall-clock based: correct after tab throttling
       if (r <= 0) { window.clearInterval(t); submit.current(false, true) } else setLeft(r)
     }, 250)
-    return () => window.clearInterval(t)
+    return () => { window.clearInterval(t); deadline.current = null }
   }, [running, index])
   useEffect(() => { if (missing) submit.current(true, false) }, [missing, index])
 
   const grade = (ok: boolean) => {
+    if (cur?.timed && deadline.current !== null && Date.now() >= deadline.current) {
+      submit.current(false, true)
+      return
+    }
     if (cur && card && !cur.timed) { setPast([...past, { session: cur, card }]); setFuture([]) }
     submit.current(ok, false)
   }

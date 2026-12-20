@@ -14,9 +14,11 @@ function parseCloze(v: unknown): ClozeInfo | undefined {
 function parseDeck(v: unknown): Deck | null {
   return isRec(v) && isStr(v.id) && isStr(v.name) && v.name.trim() ? { id: v.id, name: v.name } : null
 }
-function parseCard(v: unknown, deckIds: Set<string>, now: number): Card | null {
+function parseCard(v: unknown, deckIds: Set<string>, now: number, strict: boolean): Card | null {
   if (!isRec(v) || !isStr(v.id) || !isStr(v.deckId) || !isStr(v.question) || !isStr(v.answer)) return null
   if (!v.question.trim() || !v.answer.trim() || !deckIds.has(v.deckId)) return null
+  if (strict && (!isBox(v.box) || typeof v.dueAt !== 'number' || !Number.isFinite(v.dueAt))) return null
+  if (strict && v.cloze !== undefined && !parseCloze(v.cloze)) return null
   return { id: v.id, deckId: v.deckId, question: v.question, answer: v.answer, box: isBox(v.box) ? v.box : 1, dueAt: num(v.dueAt, now), cloze: parseCloze(v.cloze) }
 }
 
@@ -27,10 +29,12 @@ export function parseLibrary(raw: unknown, strict: boolean, now: number): { deck
   if (strict && decks.includes(null)) return null
   const okDecks = decks.filter((d): d is Deck => d !== null)
   const ids = new Set(okDecks.map(d => d.id))
-  const cards = raw.cards.map(c => parseCard(c, ids, now))
+  if (strict && ids.size !== okDecks.length) return null
+  const cards = raw.cards.map(c => parseCard(c, ids, now, strict))
   if (strict && cards.includes(null)) return null
   const seen = new Set<string>()
   const okCards = cards.filter((c): c is Card => c !== null && !seen.has(c.id) && !!seen.add(c.id))
+  if (strict && okCards.length !== cards.length) return null
   return { decks: okDecks, cards: okCards }
 }
 
