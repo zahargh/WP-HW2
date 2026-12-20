@@ -12,7 +12,7 @@ export default function App() {
   const [data, setData] = useState<AppData>(load)
   const [view, setView] = useState<View>(() => (data.session ? { name: 'study', id: data.session.deckId } : { name: 'decks' }))
   const [now, setNow] = useState(Date.now())
-  useEffect(() => save(data), [data])
+  useEffect(() => { save(data); setNow(Date.now()) }, [data])
   useEffect(() => {
     const t = window.setInterval(() => setNow(Date.now()), 5000)
     return () => window.clearInterval(t)
